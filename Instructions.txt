@@ -1,0 +1,46 @@
+Instructions
+Algo Trading Hackathon: final project
+
+Build a trading strategy for 15 anonymised assets (A01 to A15). You get open data to develop and test on. After the deadline your strategy is run on a hidden future period, and the highest Sharpe ratio wins.
+
+Files
+
+train.csv: data for developing your strategy
+open_validation.csv: the period after train, for testing
+evaluation.py: scores your strategy (do not change it)
+strategy.py: skeleton to start from
+Get started
+
+Put all four files in the same folder.
+pip install polars numpy matplotlib
+Write your strategy in my_strategy() in strategy.py.
+python strategy.py prints your key figures on train and open validation.
+Rules for your strategy
+
+my_strategy(prices) gets AsOfDate plus one close-price column per asset, and returns AsOfDate plus the same columns with your position (number of units) in each asset per day.
+A position dated day t is traded on day t+2. Only use data up to day t: no shift(-n) or other look-ahead.
+Trading costs are included in the score, so trading a lot costs you.
+A great score on the open data is no guarantee. Don't overfit.
+Hand in
+A link to a git repo (GitHub or similar, shared with me) containing:
+
+strategy.py with your strategy
+any other files it needs to run
+README.md explaining your idea, how you tested it, and when it might fail
+Don't put the data files in the repo.
+
+Deadline: 2026-12-29
+
+
+FURTHER INSTRUCTIONS (CORRECTION OF THE ORIGINAL INSTRUCTIONS (THOSE ABOVE THIS LINE IN THIS TXT)):
+Final project moves to Canvas
+Hi everyone,
+
+A quick update on the final project. I planned to run the hackathon on Kaggle, but Kaggle can only score prediction files, not run your Python strategy on hidden data. So the hackathon moves to Canvas.
+
+The task is the same: build a trading strategy in Python and test it on the open data. After the deadline I run every strategy on a hidden future period and rank them by Sharpe ratio after trading costs. All files and instructions are in the new module.
+
+Good luck!
+Elias
+
+This topic is closed for comments.
