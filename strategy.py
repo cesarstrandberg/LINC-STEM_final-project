@@ -36,34 +36,23 @@ def my_strategy(prices: pl.DataFrame, windows: tuple = (10, 20, 50, 100, 200), v
         for a in assets
     }
 
-    # TODO: turn the signals into positions (units per asset)
     vol = {a: pl.col(a).diff().ewm_std(span=vol_span, min_samples=20) for a in assets}
 
     positions = [(signals[a] / vol[a]).alias(a) for a in assets]
 
-    # TODO: return prices.select(DATE, <one expression per asset>)
     return prices.select(DATE, *positions)
     
 
 if __name__ == "__main__":
-    train = load_prices("train.csv")
-    val = load_prices("open_validation.csv")
-    full = pl.concat([train, val])  # train is history for the rolling windows in validation
-    val_start = val[DATE][0]
+   train = load_prices("train.csv")
+   val = load_prices("open_validation.csv")
+   full = pl.concat([train, val])
+   val_start = val[DATE][0]
 
-    print("Train:", ev.calc_key_figures(my_strategy(train), train))
+   train_positions = my_strategy(train)
+   val_positions = my_strategy(full).filter(pl.col(DATE) >= val_start)
 
-    val_positions = my_strategy(full).filter(pl.col(DATE) >= val_start)
-    print("Open validation:", ev.calc_key_figures(val_positions, full))
-
-    # TODO (optional): save the evaluation dashboard
-    # ev.plot_key_figures(val_positions, full).savefig("dashboard.png")
-
-    print("Train:")
-    for name, value in ev.calc_key_figures(my_strategy(train), train).items():
-        print(f" {name:15} {value:6.2f}")
-
-    val_positions = my_strategy(full).filter(pl.col(DATE) >= val_start)
-    print("Open validation:")
-    for name, value in ev.calc_key_figures(val_positions, full).items():
-        print(f" {name:15} {value:6.2f}")
+   for label, positions, prices in (("Train", train_positions, train), ("Open validation", val_positions, full)):
+       print(f"{label}:")
+       for name, value in ev.calc_key_figures(positions, prices).items():
+            print(f" {name:15} {value:6.2f}")
